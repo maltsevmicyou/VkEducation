@@ -15,5 +15,5 @@ data class AppDetailsDto(
     @SerialName("iconUrl")
     val icon: String,
     val screenshots: List<String>? = null,
-    val description: String,
+    val description: String
 )

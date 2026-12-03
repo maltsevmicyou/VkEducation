@@ -30,13 +30,14 @@ class AppDetailsViewModel @Inject constructor(
     val events = _events.receiveAsFlow()
 
     private var loadingJob: Job? = null
-    private var installJob: Job? = null // <-- ДОБАВЛЕНО
+    private var installJob: Job? = null
+
+    private val appId = "fa2e31b8-1234-4cf7-9914-108a170a1b01"
 
     init {
         getAppDetails()
     }
 
-    // <-- ЗАМЕНА showUnderDevelopmentMessage НА onInstallClick
     fun onInstallClick() {
         val current = _state.value as? AppDetailsState.Content ?: return
 
@@ -76,6 +77,15 @@ class AppDetailsViewModel @Inject constructor(
         }
     }
 
+    // ⬇️ ДОБАВЛЕНО: переключение wishlist
+    fun toggleWishlist() {
+        viewModelScope.launch {
+            getAppDetailsUseCase.toggleWishlist(appId)
+            // Flow автоматически эмитит новое значение из БД,
+            // и collect ниже обновит стейт
+        }
+    }
+
     fun getAppDetails() {
         loadingJob?.cancel()
         loadingJob = viewModelScope.launch {
@@ -83,13 +93,14 @@ class AppDetailsViewModel @Inject constructor(
 
             try {
                 val similarApps = getSimilarAppsUseCase()
-                getAppDetailsUseCase("fa2e31b8-1234-4cf7-9914-108a170a1b01").collect { appDetails ->
-                    val currentState = _state.value
+                getAppDetailsUseCase(appId).collect { appDetails ->
+                    // ⬇️ СОХРАНЯЕМ installState из предыдущего стейта
+                    val previousContent = _state.value as? AppDetailsState.Content
                     _state.value = AppDetailsState.Content(
                         appDetails = appDetails,
                         similarApps = similarApps,
-                        descriptionCollapsed = (currentState as? AppDetailsState.Content)?.descriptionCollapsed ?: false,
-                        installState = InstallState.NotInstalled // <-- ЯВНО УКАЗЫВАЕМ
+                        descriptionCollapsed = previousContent?.descriptionCollapsed ?: false,
+                        installState = previousContent?.installState ?: InstallState.NotInstalled
                     )
                 }
             } catch (e: CancellationException) {
@@ -104,6 +115,6 @@ class AppDetailsViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         loadingJob?.cancel()
-        installJob?.cancel() // <-- ОТМЕНЯЕМ ПРИ УНИЧТОЖЕНИИ
+        installJob?.cancel()
     }
 }

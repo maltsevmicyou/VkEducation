@@ -5,12 +5,12 @@ import io.mmaltsev.vkeducation.data.appdetails.local.AppDetailsEntityMapper
 import io.mmaltsev.vkeducation.data.appdetails.network.AppApi
 import io.mmaltsev.vkeducation.domain.appdetails.AppDetails
 import io.mmaltsev.vkeducation.domain.appdetails.AppDetailsRepository
-import jakarta.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-
+import javax.inject.Inject
 
 class AppDetailsRepositoryImpl @Inject constructor(
     private val appApi: AppApi,
@@ -32,6 +32,20 @@ class AppDetailsRepositoryImpl @Inject constructor(
                 }
                 domain
             }
+        }
+    }
+
+    // ⬇️ ДОБАВЛЕНО
+    override fun observeAppDetails(id: String): Flow<AppDetails> {
+        return dao.getAppDetails(id).map { entity ->
+            entityMapper.toDomain(entity!!)
+        }
+    }
+
+    override suspend fun toggleWishlist(id: String) {
+        val currentEntity = dao.getAppDetails(id).first()
+        currentEntity?.let {
+            dao.updateWishlistStatus(id, !it.isInWishlist)
         }
     }
 }

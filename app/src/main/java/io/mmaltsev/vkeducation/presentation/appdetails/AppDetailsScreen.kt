@@ -64,22 +64,22 @@ fun AppDetailsScreen(
             is AppDetailsState.Content -> {
                 AppDetailsContent(
                     content = currentState,
-                    onBackClick = { }, // Оставил пустым, чтобы не было ошибок
+                    onBackClick = { },
                     onShareClick = { },
                     onInstallClick = {
-                        viewModel.onInstallClick() // <-- ВОТ ЗДЕСЬ МЕНЯЕМ НА НОВУЮ ФУНКЦИЮ
+                        viewModel.onInstallClick()
                     },
                     onReadMoreClick = {
                         viewModel.collapseDescription()
                     },
                     onSimilarAppDownloadClick = { },
                     onDeveloperClick = { },
+                    onWishlistClick = { viewModel.toggleWishlist() }, // ⬅️ ДОБАВЛЕНО
                     modifier = Modifier
                         .fillMaxSize()
                         .safeDrawingPadding()
                         .padding(contentPadding),
                 )
-
                 ShowcaseBlock(onAppClick = onShowcaseClick)
             }
         }

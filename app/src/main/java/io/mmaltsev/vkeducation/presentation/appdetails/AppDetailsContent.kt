@@ -29,6 +29,7 @@ fun AppDetailsContent(
     onReadMoreClick: () -> Unit,
     onDeveloperClick: () -> Unit,
     onSimilarAppDownloadClick: (SimilarApp) -> Unit,
+    onWishlistClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val appDetails = content.appDetails
@@ -38,6 +39,8 @@ fun AppDetailsContent(
         Toolbar(
             onBackClick = onBackClick,
             onShareClick = onShareClick,
+            isInWishlist = appDetails.isInWishlist,
+            onWishlistClick = onWishlistClick,
         )
         Spacer(Modifier.height(8.dp))
         AppDetailsHeader(
@@ -46,7 +49,6 @@ fun AppDetailsContent(
         )
         Spacer(Modifier.height(16.dp))
 
-        // <-- ПЕРЕДАЕМ installState В КНОПКУ
         InstallButton(
             installState = content.installState,
             onClick = onInstallClick,
@@ -106,6 +108,7 @@ private fun Preview() {
                     category = Category.GAME,
                     ageRating = 12,
                     size = 223.7f,
+                    isInWishlist = false,
                     screenshotUrlList = listOf(
                         "https://static.rustore.ru/imgproxy/-y8kd-4B6MQ-1OKbAbnoAIMZAzvoMMG9dSiHMpFaTBc/preset:web_scr_lnd_335/plain/https://static.rustore.ru/apk/393868735/content/SCREENSHOT/dfd33017-e90d-4990-aa8c-6f159d546788.jpg@webp",
                         "https://static.rustore.ru/imgproxy/dZCvNtRKKFpzOmGlTxLszUPmwi661IhXynYZGsJQvLw/preset:web_scr_lnd_335/plain/https://static.rustore.ru/apk/393868735/content/SCREENSHOT/60ec4cbc-dcf6-4e69-aa6f-cc2da7de1af6.jpg@webp",
@@ -123,7 +126,7 @@ private fun Preview() {
                     )
                 },
                 descriptionCollapsed = false,
-                installState = InstallState.NotInstalled // <-- ДОБАВЛЯЕМ ЭТО В ПРЕВЬЮ
+                installState = InstallState.NotInstalled
             ),
             onReadMoreClick = {},
             onBackClick = {},
@@ -131,6 +134,7 @@ private fun Preview() {
             onInstallClick = {},
             onDeveloperClick = {},
             onSimilarAppDownloadClick = {},
+            onWishlistClick = {},
             modifier = Modifier.fillMaxSize(),
         )
     }

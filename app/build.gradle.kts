@@ -75,8 +75,8 @@ dependencies {
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
     // Если libs.hilt.navigation.compose существует, можно оставить и его, но явных версий выше достаточно
 
-    // --- Room (через KSP) ---
-    val roomVersion = "2.6.1"
+// --- Room (через KSP) ---
+    val roomVersion = "2.7.0" // ⬅️ БЫЛО 2.6.1, СТАЛО 2.7.0
     implementation("androidx.room:room-runtime:$roomVersion")
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")

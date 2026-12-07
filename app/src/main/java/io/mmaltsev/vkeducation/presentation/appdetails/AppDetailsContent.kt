@@ -1,24 +1,36 @@
 package io.mmaltsev.vkeducation.presentation.appdetails
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.mmaltsev.vkeducation.domain.appdetails.AppDetails
-import io.mmaltsev.vkeducation.domain.appdetails.SimilarApp
 import io.mmaltsev.vkeducation.domain.appdetails.Category
+import io.mmaltsev.vkeducation.domain.appdetails.SimilarApp
 import io.mmaltsev.vkeducation.presentation.theme.VkEducationTheme
+
+private val WideLayoutMinWidth = 720.dp
+private val WideLayoutMaxWidth = 1200.dp
+private val WideLayoutHorizontalPadding = 24.dp
+private val WideLayoutColumnSpacing = 24.dp
+private val NarrowLayoutHorizontalPadding = 16.dp
 
 @Composable
 fun AppDetailsContent(
@@ -31,51 +43,126 @@ fun AppDetailsContent(
     onSimilarAppDownloadClick: (SimilarApp) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val appDetails = content.appDetails
-    val descriptionCollapsed = content.descriptionCollapsed
+    val scrollState = rememberScrollState()
 
-    Column(modifier.verticalScroll(rememberScrollState())) {
-        Toolbar(
-            onBackClick = onBackClick,
-            onShareClick = onShareClick,
-        )
-        Spacer(Modifier.height(8.dp))
-        AppDetailsHeader(
-            appDetails = appDetails,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.TopCenter) {
+        val isWide = maxWidth >= WideLayoutMinWidth
+        val containerPadding = if (isWide) WideLayoutHorizontalPadding else 0.dp
+        val sectionPadding = if (isWide) 0.dp else NarrowLayoutHorizontalPadding
+
+        Column(
+            Modifier
+                .widthIn(max = WideLayoutMaxWidth)
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+                .padding(horizontal = containerPadding)
+        ) {
+            Toolbar(
+                onBackClick = onBackClick,
+                onShareClick = onShareClick,
+            )
+            Spacer(Modifier.height(8.dp))
+            AppDetailsSections(
+                isWide = isWide,
+                overview = { sectionModifier ->
+                    AppOverview(
+                        appDetails = content.appDetails,
+                        similarApps = content.similarApps,
+                        onInstallClick = onInstallClick,
+                        onSimilarAppDownloadClick = onSimilarAppDownloadClick,
+                        modifier = sectionModifier.padding(horizontal = sectionPadding),
+                    )
+                },
+                information = { sectionModifier ->
+                    AppInformation(
+                        appDetails = content.appDetails,
+                        descriptionCollapsed = content.descriptionCollapsed,
+                        showEmptyGallery = !isWide,
+                        onReadMoreClick = onReadMoreClick,
+                        onDeveloperClick = onDeveloperClick,
+                        horizontalPadding = sectionPadding,
+                        modifier = sectionModifier,
+                    )
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun AppDetailsSections(
+    isWide: Boolean,
+    overview: @Composable (Modifier) -> Unit,
+    information: @Composable (Modifier) -> Unit,
+) {
+    if (isWide) {
+        Row(horizontalArrangement = Arrangement.spacedBy(WideLayoutColumnSpacing)) {
+            overview(Modifier.weight(1f))
+            information(Modifier.weight(1f))
+        }
+    } else {
+        overview(Modifier)
+        Spacer(Modifier.height(12.dp))
+        information(Modifier)
+    }
+}
+
+@Composable
+private fun AppOverview(
+    appDetails: AppDetails,
+    similarApps: List<SimilarApp>,
+    onInstallClick: () -> Unit,
+    onSimilarAppDownloadClick: (SimilarApp) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier) {
+        AppDetailsHeader(appDetails = appDetails)
         Spacer(Modifier.height(16.dp))
         InstallButton(
             onClick = onInstallClick,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+            modifier = Modifier.fillMaxWidth(),
         )
-        if (content.similarApps.isNotEmpty()) {
+        if (similarApps.isNotEmpty()) {
             Spacer(Modifier.height(12.dp))
             SimilarApps(
-                apps = content.similarApps,
+                apps = similarApps,
                 onDownloadClick = onSimilarAppDownloadClick,
-                modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-        Spacer(Modifier.height(12.dp))
-        ScreenshotsList(
-            screenshotUrlList = appDetails.screenshotUrlList.orEmpty(),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-        )
-        Spacer(Modifier.height(12.dp))
+    }
+}
+
+@Composable
+private fun AppInformation(
+    appDetails: AppDetails,
+    descriptionCollapsed: Boolean,
+    showEmptyGallery: Boolean,
+    onReadMoreClick: () -> Unit,
+    onDeveloperClick: () -> Unit,
+    horizontalPadding: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val screenshotUrls = appDetails.screenshotUrlList.orEmpty()
+
+    Column(modifier) {
+        if (showEmptyGallery || screenshotUrls.isNotEmpty()) {
+            ScreenshotsList(
+                screenshotUrlList = screenshotUrls,
+                contentPadding = PaddingValues(horizontal = horizontalPadding),
+            )
+            Spacer(Modifier.height(12.dp))
+        }
         AppDescription(
             description = appDetails.description,
             collapsed = descriptionCollapsed,
             onReadMoreClick = onReadMoreClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = horizontalPadding),
         )
         Spacer(Modifier.height(12.dp))
         HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = horizontalPadding),
             color = MaterialTheme.colorScheme.outlineVariant,
         )
         Spacer(Modifier.height(12.dp))
@@ -84,12 +171,13 @@ fun AppDetailsContent(
             onClick = onDeveloperClick,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp),
+                .padding(start = horizontalPadding),
         )
     }
 }
 
-@Preview
+@Preview(name = "Телефон", widthDp = 360, heightDp = 800)
+@Preview(name = "Планшет", widthDp = 1024, heightDp = 600)
 @Composable
 private fun Preview() {
     VkEducationTheme {

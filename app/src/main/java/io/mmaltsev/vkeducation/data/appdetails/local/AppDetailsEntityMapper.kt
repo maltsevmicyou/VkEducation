@@ -1,6 +1,9 @@
 package io.mmaltsev.vkeducation.data.appdetails.local
 
 import io.mmaltsev.vkeducation.domain.appdetails.AppDetails
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 
 class AppDetailsEntityMapper {
 
@@ -12,7 +15,7 @@ class AppDetailsEntityMapper {
         ageRating = domain.ageRating,
         size = domain.size,
         iconUrl = domain.iconUrl,
-        screenshots = null,
+        screenshots = domain.screenshotUrlList?.let { Json.encodeToString(it) },
         description = domain.description
     )
 
@@ -24,7 +27,7 @@ class AppDetailsEntityMapper {
         ageRating = entity.ageRating,
         size = entity.size,
         iconUrl = entity.iconUrl,
-        screenshotUrlList = null,
+        screenshotUrlList = entity.screenshots?.let { Json.decodeFromString<List<String>>(it) },
         description = entity.description
     )
 }
